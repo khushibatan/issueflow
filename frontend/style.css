@@ -354,12 +354,13 @@ textarea:focus-visible {
     align-items: center;
     justify-content: space-between;
     gap: 25px;
-    min-height: 78px;
-    margin-bottom: 24px;
+    min-height: 86px;
+    margin-bottom: 22px;
+    padding: 4px 0 2px;
 }
 
 .heading-copy .eyebrow {
-    margin-bottom: 5px;
+    margin-bottom: 7px;
     color: var(--primary);
 }
 
@@ -371,18 +372,18 @@ p {
 }
 
 .main-header h1 {
-    margin-bottom: 5px;
-    font-size: clamp(28px, 2.4vw, 34px);
+    margin-bottom: 6px;
+    font-size: clamp(30px, 2.7vw, 38px);
     font-weight: 700;
-    letter-spacing: -0.035em;
-    line-height: 1.12;
+    letter-spacing: -0.04em;
+    line-height: 1.08;
 }
 
 .page-subtitle,
 .panel-description {
     margin-bottom: 0;
     color: var(--muted);
-    font-size: var(--font-size-sm);
+    font-size: 14px;
     line-height: 1.55;
 }
 
@@ -445,17 +446,17 @@ p {
 .summary-grid {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
+    gap: 12px;
+    margin-bottom: 26px;
 }
 
 .summary-card {
     position: relative;
-    min-height: 142px;
-    padding: 18px 18px 16px;
+    min-height: 136px;
+    padding: 16px 16px 14px;
     overflow: hidden;
     border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
     background: var(--surface);
     box-shadow: var(--shadow);
     transition: border-color var(--motion-fast) ease, box-shadow var(--motion-base) ease, transform var(--motion-base) ease, background-color var(--motion-base) ease;
@@ -463,38 +464,38 @@ p {
 
 .summary-card:hover {
     border-color: var(--control-border);
-    box-shadow: var(--shadow-md);
-    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(37, 38, 34, 0.065);
+    transform: translateY(-1px);
 }
 
 .summary-card > p {
-    margin: 11px 0 3px;
+    margin: 10px 0 2px;
     color: var(--muted);
     font-size: 12px;
-    font-weight: 550;
+    font-weight: 650;
 }
 
 .summary-card h2 {
     margin: 0;
-    font-size: var(--font-size-xl);
+    font-size: 32px;
     font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.2;
+    letter-spacing: -0.045em;
+    line-height: 1.1;
 }
 
 .summary-hint {
     display: block;
-    margin-top: 5px;
+    margin-top: 6px;
     color: var(--summary-hint);
     font-size: var(--font-size-xs);
 }
 
 .summary-icon {
     display: grid;
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
     place-items: center;
-    border-radius: var(--radius-sm);
+    border-radius: 9px;
     background: var(--primary-soft);
     color: var(--primary);
     font-size: 16px;
@@ -519,6 +520,35 @@ p {
 .icon-resolved {
     background: var(--status-resolved-bg);
     color: var(--status-resolved-text);
+}
+
+.summary-card::after {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
+    background: transparent;
+    content: "";
+}
+
+.summary-open::after {
+    background: var(--status-open-text);
+}
+
+.summary-investigating::after {
+    background: var(--status-investigating-text);
+}
+
+.summary-action::after {
+    background: var(--status-action-text);
+}
+
+.summary-resolved::after {
+    background: var(--status-resolved-text);
+}
+
+.summary-total::after {
+    background: var(--primary);
 }
 
 .panel {
@@ -645,17 +675,97 @@ textarea:focus {
 
 .issue-list {
     display: grid;
-    gap: 12px;
+    gap: 8px;
+}
+
+.issue-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: 0 1px 3px rgba(37, 38, 34, 0.025);
+    transition: border-color var(--motion-fast) ease, box-shadow var(--motion-base) ease, transform var(--motion-base) ease, background-color var(--motion-base) ease;
+}
+
+.issue-card:hover {
+    border-color: var(--control-border);
+    box-shadow: 0 7px 18px rgba(37, 38, 34, 0.055);
+    transform: translateY(-1px);
+}
+
+.issue-card-content {
+    min-width: 0;
+}
+
+.issue-card-heading {
+    display: flex;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.issue-card-heading h2 {
+    margin: 0;
+    overflow: hidden;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.018em;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.issue-card-description {
+    max-width: 72ch;
+    margin: 0 0 9px;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.issue-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.issue-card-footer {
+    display: flex;
+    min-width: 145px;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.issue-card-date {
+    margin: 0;
+    color: var(--summary-hint);
+    font-size: var(--font-size-xs);
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.issue-card-action {
+    min-height: 38px;
+    padding: 0 12px;
 }
 
 .issue-badge {
     display: inline-block;
-    padding: 4px 9px;
+    padding: 4px 8px;
     border-radius: 999px;
     font-size: var(--font-size-xs);
     font-weight: 700;
     line-height: 1.25;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.005em;
 }
 
 .issue-badge-category {
@@ -705,12 +815,12 @@ textarea:focus {
 
 .empty-state {
     display: flex;
-    min-height: 180px;
+    min-height: 136px;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 24px;
-    border: 1px dashed var(--control-border);
+    padding: 20px;
+    border: 1px solid var(--border);
     border-radius: var(--radius-md);
     background: var(--surface-muted);
     text-align: center;
@@ -959,7 +1069,11 @@ textarea:focus {
     }
 
     .summary-card {
-        min-height: 130px;
+        min-height: 128px;
+    }
+
+    .issue-card {
+        grid-template-columns: minmax(0, 1fr) 132px;
     }
 
     .issue-filters {
@@ -1047,8 +1161,26 @@ textarea:focus {
     }
 
     .summary-card {
-        min-height: 125px;
-        padding: 14px;
+        min-height: 122px;
+        padding: 13px 14px;
+    }
+
+    .issue-card {
+        grid-template-columns: 1fr;
+        align-items: stretch;
+        gap: 12px;
+        padding: 15px;
+    }
+
+    .issue-card-description {
+        white-space: normal;
+    }
+
+    .issue-card-footer {
+        min-width: 0;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
     }
 
     .panel {
@@ -1116,7 +1248,7 @@ textarea:focus {
     }
 
     .summary-card h2 {
-        font-size: 23px;
+        font-size: 28px;
     }
 
     .summary-hint {

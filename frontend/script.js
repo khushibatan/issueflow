@@ -45,6 +45,7 @@ const elements = {
     issueDetailCategory: document.getElementById("issue-detail-category"),
     issueDetailPriority: document.getElementById("issue-detail-priority"),
     issueDetailStatus: document.getElementById("issue-detail-status"),
+    dashboardWorkspaceContext: document.getElementById("dashboard-workspace-context"),
     investigationList: document.getElementById("investigation-list"),
     investigationForm: document.getElementById("investigation-form"),
     investigationNotes: document.getElementById("investigation-notes"),
@@ -166,6 +167,19 @@ function setSummaryCounts(issueItems) {
     if (elements.resolvedIssues) elements.resolvedIssues.textContent = counts.resolved;
 }
 
+function updateWorkspaceContext() {
+    if (!elements.dashboardWorkspaceContext || !elements.workspaceSelect) return;
+    const selectedOption = elements.workspaceSelect.selectedOptions
+        ? elements.workspaceSelect.selectedOptions[0]
+        : null;
+    const workspaceName = selectedOption && selectedOption.value
+        ? selectedOption.textContent
+        : "";
+    elements.dashboardWorkspaceContext.textContent = workspaceName
+        ? `Workspace · ${workspaceName}`
+        : "Select a workspace";
+}
+
 function showEmptyMessage(container, heading, description) {
     if (!container) return;
 
@@ -258,25 +272,20 @@ function renderIssues() {
 
     const cards = filteredIssues.map(issue => {
         const card = document.createElement("article");
-        card.className = "panel";
-        card.style.marginBottom = "0";
+        card.className = "issue-card";
 
         const heading = document.createElement("div");
-        heading.className = "panel-heading";
+        heading.className = "issue-card-heading";
         const title = document.createElement("h2");
         title.textContent = issue.title;
         heading.append(title);
 
         const description = document.createElement("p");
-        description.className = "panel-description";
+        description.className = "issue-card-description";
         description.textContent = issue.description || "No description provided.";
 
         const metadata = document.createElement("div");
-        metadata.style.display = "flex";
-        metadata.style.flexWrap = "wrap";
-        metadata.style.alignItems = "center";
-        metadata.style.gap = "8px";
-        metadata.style.marginTop = "12px";
+        metadata.className = "issue-card-meta";
         const priority = issue.priority || "Medium";
         const status = issue.status || "Open";
         metadata.append(
@@ -286,18 +295,24 @@ function renderIssues() {
         );
 
         const created = document.createElement("p");
-        created.className = "panel-description";
-        created.style.marginTop = "10px";
+        created.className = "issue-card-date";
         created.textContent = `Created ${formatDate(issue.created_at)}`;
 
         const openButton = document.createElement("button");
         openButton.type = "button";
-        openButton.className = "button button-secondary";
+        openButton.className = "button button-secondary issue-card-action";
         openButton.textContent = "View details";
-        openButton.style.marginTop = "12px";
         openButton.addEventListener("click", () => loadIssueDetails(issue.id));
 
-        card.append(heading, description, metadata, created, openButton);
+        const content = document.createElement("div");
+        content.className = "issue-card-content";
+        content.append(heading, description, metadata);
+
+        const footer = document.createElement("div");
+        footer.className = "issue-card-footer";
+        footer.append(created, openButton);
+
+        card.append(content, footer);
         return card;
     });
 
@@ -335,10 +350,12 @@ async function loadWorkspaces(selectId) {
             : workspaces.length
                 ? String(workspaces[0].id)
                 : "";
+        updateWorkspaceContext();
 
         if (elements.workspaceSelect.value) {
             await loadIssues(elements.workspaceSelect.value);
         } else {
+            updateWorkspaceContext();
             issues = [];
             issueLoadError = "";
             setSummaryCounts(issues);
@@ -753,6 +770,7 @@ function initializeDashboard() {
     if (elements.workspaceSelect) {
         elements.workspaceSelect.addEventListener("change", () => {
             closeDetailPanel();
+            updateWorkspaceContext();
             loadIssues(elements.workspaceSelect.value);
         });
     }

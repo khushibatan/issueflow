@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=phase2">
 </head>
 <body>
     <div class="app-shell">
@@ -236,6 +236,28 @@
             <footer class="main-footer">IssueFlow <span aria-hidden="true">·</span> Clear issues. Better investigations.</footer>
         </main>
     </div>
-    <script src="script.js"></script>
+    <dialog class="workspace-dialog" id="workspace-dialog" aria-labelledby="workspace-dialog-title">
+        <form class="workspace-dialog-form" id="workspace-dialog-form">
+            <div class="workspace-dialog-heading">
+                <div>
+                    <p class="eyebrow">NEW WORKSPACE</p>
+                    <h2 id="workspace-dialog-title">Create workspace</h2>
+                </div>
+                <button type="button" class="icon-button" id="workspace-dialog-close" aria-label="Close create workspace dialog">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </div>
+            <div class="form-field">
+                <label for="workspace-name">Workspace name</label>
+                <input type="text" id="workspace-name" name="workspace-name" maxlength="150" placeholder="e.g. Operations Team" required>
+            </div>
+            <p class="form-message workspace-dialog-message" id="workspace-dialog-message" role="status" aria-live="polite"></p>
+            <div class="workspace-dialog-actions">
+                <button type="button" class="button button-secondary" id="workspace-dialog-cancel">Cancel</button>
+                <button type="submit" class="button button-primary">Create workspace</button>
+            </div>
+        </form>
+    </dialog>
+    <script src="script.js?v=phase2"></script>
 </body>
 </html>

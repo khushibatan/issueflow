@@ -15,6 +15,12 @@ const THEME_STORAGE_KEY = "issueflow-theme";
 const elements = {
     workspaceSelect: document.getElementById("workspace-select"),
     createWorkspaceButton: document.getElementById("create-workspace-button"),
+    workspaceDialog: document.getElementById("workspace-dialog"),
+    workspaceDialogForm: document.getElementById("workspace-dialog-form"),
+    workspaceDialogClose: document.getElementById("workspace-dialog-close"),
+    workspaceDialogCancel: document.getElementById("workspace-dialog-cancel"),
+    workspaceName: document.getElementById("workspace-name"),
+    workspaceDialogMessage: document.getElementById("workspace-dialog-message"),
     themeToggle: document.getElementById("theme-toggle"),
     openIssueFormButton: document.getElementById("open-issue-form-button"),
     currentDate: document.getElementById("current-date"),
@@ -571,15 +577,22 @@ async function updateIssueStatus(event) {
 }
 
 async function createWorkspace() {
-    const name = window.prompt("Enter a name for the new workspace:");
-    if (name === null) return;
-    if (!name.trim()) {
-        setMessage(elements.issueFormMessage, "Workspace name cannot be blank.");
+    const name = elements.workspaceName
+        ? elements.workspaceName.value.trim()
+        : "";
+    if (!name) {
+        setMessage(elements.workspaceDialogMessage, "Workspace name cannot be blank.");
+        elements.workspaceName?.focus();
         return;
     }
 
-    elements.createWorkspaceButton.disabled = true;
-    setMessage(elements.issueFormMessage, "Creating workspace...");
+    const submitButton = elements.workspaceDialogForm
+        ?.querySelector('button[type="submit"]');
+    if (submitButton) submitButton.disabled = true;
+    if (elements.createWorkspaceButton) {
+        elements.createWorkspaceButton.disabled = true;
+    }
+    setMessage(elements.workspaceDialogMessage, "Creating workspace...");
     try {
         const workspace = await requestJSON("/workspaces", {
             method: "POST",
@@ -588,11 +601,37 @@ async function createWorkspace() {
         });
         closeDetailPanel();
         await loadWorkspaces(workspace.id);
-        setMessage(elements.issueFormMessage, "Workspace created successfully.");
+        elements.workspaceDialogForm?.reset();
+        setMessage(elements.workspaceDialogMessage, "Workspace created successfully.");
+        window.setTimeout(() => {
+            closeWorkspaceDialog();
+        }, 350);
     } catch (error) {
-        setMessage(elements.issueFormMessage, error.message);
+        setMessage(elements.workspaceDialogMessage, error.message);
     } finally {
-        elements.createWorkspaceButton.disabled = false;
+        if (submitButton) submitButton.disabled = false;
+        if (elements.createWorkspaceButton) {
+            elements.createWorkspaceButton.disabled = false;
+        }
+    }
+}
+
+function openWorkspaceDialog() {
+    if (!elements.workspaceDialog) return;
+    elements.workspaceDialogForm?.reset();
+    setMessage(elements.workspaceDialogMessage, "");
+    if (typeof elements.workspaceDialog.showModal === "function") {
+        elements.workspaceDialog.showModal();
+        window.requestAnimationFrame(() => elements.workspaceName?.focus());
+    }
+}
+
+function closeWorkspaceDialog() {
+    if (!elements.workspaceDialog) return;
+    if (typeof elements.workspaceDialog.close === "function") {
+        elements.workspaceDialog.close();
+    } else {
+        elements.workspaceDialog.removeAttribute("open");
     }
 }
 
@@ -682,6 +721,23 @@ async function createInvestigation(event) {
 function initializeDashboard() {
     initializeTheme();
 
+    const updateNavigationState = () => {
+        const target = window.location.hash === "#issue-list"
+            ? "issue-list"
+            : "overview";
+        document.querySelectorAll(".nav-link").forEach(link => {
+            const isActive = link.getAttribute("href") === `#${target}`;
+            link.classList.toggle("active", isActive);
+            if (isActive) {
+                link.setAttribute("aria-current", "page");
+            } else {
+                link.removeAttribute("aria-current");
+            }
+        });
+    };
+    updateNavigationState();
+    window.addEventListener("hashchange", updateNavigationState);
+
     if (elements.currentDate) {
         const now = new Date();
         elements.currentDate.textContent = new Intl.DateTimeFormat(undefined, {
@@ -701,7 +757,30 @@ function initializeDashboard() {
         });
     }
     if (elements.createWorkspaceButton) {
-        elements.createWorkspaceButton.addEventListener("click", createWorkspace);
+        elements.createWorkspaceButton.addEventListener("click", openWorkspaceDialog);
+    }
+    if (elements.workspaceDialogForm) {
+        elements.workspaceDialogForm.addEventListener("submit", event => {
+            event.preventDefault();
+            createWorkspace();
+        });
+    }
+    if (elements.workspaceDialogClose) {
+        elements.workspaceDialogClose.addEventListener("click", closeWorkspaceDialog);
+    }
+    if (elements.workspaceDialogCancel) {
+        elements.workspaceDialogCancel.addEventListener("click", closeWorkspaceDialog);
+    }
+    if (elements.workspaceDialog) {
+        elements.workspaceDialog.addEventListener("click", event => {
+            if (event.target === elements.workspaceDialog) {
+                closeWorkspaceDialog();
+            }
+        });
+        elements.workspaceDialog.addEventListener("cancel", event => {
+            event.preventDefault();
+            closeWorkspaceDialog();
+        });
     }
     if (elements.openIssueFormButton && elements.issueForm) {
         elements.openIssueFormButton.addEventListener("click", () => {

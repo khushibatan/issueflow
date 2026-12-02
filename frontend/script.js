@@ -23,6 +23,9 @@ const elements = {
     workspaceDialogMessage: document.getElementById("workspace-dialog-message"),
     themeToggle: document.getElementById("theme-toggle"),
     openIssueFormButton: document.getElementById("open-issue-form-button"),
+    issueDialog: document.getElementById("issue-dialog"),
+    issueDialogClose: document.getElementById("issue-dialog-close"),
+    issueDialogCancel: document.getElementById("issue-dialog-cancel"),
     currentDate: document.getElementById("current-date"),
     totalIssues: document.getElementById("total-issues"),
     openIssues: document.getElementById("open-issues"),
@@ -38,6 +41,9 @@ const elements = {
     issueSearch: document.getElementById("issue-search"),
     issueStatusFilter: document.getElementById("issue-status-filter"),
     issuePriorityFilter: document.getElementById("issue-priority-filter"),
+    clearIssueFilters: document.getElementById("clear-issue-filters"),
+    issueCount: document.getElementById("issue-count"),
+    issueFilters: document.querySelector(".issue-filters"),
     issueList: document.getElementById("issue-list"),
     issueDetailPanel: document.getElementById("issue-detail-panel"),
     issueDetailTitle: document.getElementById("issue-detail-title"),
@@ -45,6 +51,8 @@ const elements = {
     issueDetailCategory: document.getElementById("issue-detail-category"),
     issueDetailPriority: document.getElementById("issue-detail-priority"),
     issueDetailStatus: document.getElementById("issue-detail-status"),
+    issueDetailCreated: document.getElementById("issue-detail-created"),
+    issueDetailUpdated: document.getElementById("issue-detail-updated"),
     dashboardWorkspaceContext: document.getElementById("dashboard-workspace-context"),
     investigationList: document.getElementById("investigation-list"),
     investigationForm: document.getElementById("investigation-form"),
@@ -221,6 +229,7 @@ function renderIssues() {
     setSummaryCounts(issues);
 
     if (!elements.workspaceSelect || !elements.workspaceSelect.value) {
+        if (elements.issueCount) elements.issueCount.textContent = "0 issues";
         showEmptyMessage(
             elements.issueList,
             "No workspace selected",
@@ -230,6 +239,7 @@ function renderIssues() {
     }
 
     if (issueLoadError) {
+        if (elements.issueCount) elements.issueCount.textContent = "0 issues";
         showEmptyMessage(elements.issueList, "Issues could not be loaded", issueLoadError);
         return;
     }
@@ -252,6 +262,14 @@ function renderIssues() {
             (!selectedPriority || issue.priority === selectedPriority)
         );
     });
+    const hasFilters = Boolean(searchText || selectedStatus || selectedPriority);
+    if (elements.issueCount) {
+        elements.issueCount.textContent = hasFilters
+            ? `${filteredIssues.length} of ${issues.length} issues`
+            : `${issues.length} ${issues.length === 1 ? "issue" : "issues"}`;
+    }
+    if (elements.issueFilters) elements.issueFilters.classList.toggle("is-filtered", hasFilters);
+    if (elements.clearIssueFilters) elements.clearIssueFilters.hidden = !hasFilters;
 
     if (filteredIssues.length === 0) {
         if (issues.length === 0) {
@@ -415,30 +433,27 @@ function setupDetailPanel() {
 
     const closeButton = document.createElement("button");
     closeButton.type = "button";
-    closeButton.className = "button button-secondary";
-    closeButton.textContent = "Close";
+    closeButton.className = "icon-button";
+    closeButton.textContent = "×";
     closeButton.setAttribute("aria-label", "Close issue details");
     closeButton.addEventListener("click", closeDetailPanel);
     heading.append(closeButton);
 
     const controls = document.createElement("div");
-    controls.style.display = "flex";
-    controls.style.flexWrap = "wrap";
-    controls.style.alignItems = "center";
-    controls.style.gap = "10px";
-    controls.style.marginTop = "14px";
+    controls.className = "issue-status-controls";
 
     const label = document.createElement("label");
+    label.className = "status-update-label";
     label.htmlFor = "issue-status-update";
     label.textContent = "Update status";
 
     statusSelect = document.createElement("select");
     statusSelect.id = "issue-status-update";
-    statusSelect.style.width = "auto";
+    statusSelect.className = "status-update-select";
     statusSelect.addEventListener("change", updateIssueStatus);
 
     statusMessage = document.createElement("p");
-    statusMessage.className = "form-message";
+    statusMessage.className = "form-message status-update-message";
     statusMessage.setAttribute("role", "status");
     statusMessage.setAttribute("aria-live", "polite");
 
@@ -491,9 +506,13 @@ async function loadIssueDetails(issueId) {
 
         elements.issueDetailTitle.textContent = issue.title;
         elements.issueDetailDescription.textContent = issue.description || "No description provided.";
-        elements.issueDetailCategory.textContent = issue.category || "General";
-        elements.issueDetailPriority.textContent = issue.priority;
-        elements.issueDetailStatus.textContent = issue.status;
+        elements.issueDetailCategory.replaceChildren(createBadge(issue.category || "General", "category"));
+        elements.issueDetailPriority.replaceChildren(createBadge(issue.priority, "priority", issue.priority.toLowerCase()));
+        elements.issueDetailStatus.replaceChildren(
+            createBadge(issue.status, "status", issue.status.toLowerCase().replace(/\s+/g, "-"))
+        );
+        if (elements.issueDetailCreated) elements.issueDetailCreated.textContent = formatDate(issue.created_at);
+        if (elements.issueDetailUpdated) elements.issueDetailUpdated.textContent = formatDate(issue.updated_at);
         renderStatusChoices(issue.status);
         setMessage(statusMessage, "");
         renderInvestigations(investigations);
@@ -501,9 +520,11 @@ async function loadIssueDetails(issueId) {
         if (requestNumber !== detailRequestNumber) return;
         elements.issueDetailTitle.textContent = "Issue details unavailable";
         elements.issueDetailDescription.textContent = error.message;
-        elements.issueDetailCategory.textContent = "";
-        elements.issueDetailPriority.textContent = "";
-        elements.issueDetailStatus.textContent = "";
+        elements.issueDetailCategory.replaceChildren();
+        elements.issueDetailPriority.replaceChildren();
+        elements.issueDetailStatus.replaceChildren();
+        if (elements.issueDetailCreated) elements.issueDetailCreated.textContent = "";
+        if (elements.issueDetailUpdated) elements.issueDetailUpdated.textContent = "";
         renderStatusChoices("Verified");
         showEmptyMessage(
             elements.investigationList,
@@ -527,30 +548,29 @@ function renderInvestigations(records) {
 
     const entries = records.map(record => {
         const entry = document.createElement("article");
-        entry.className = "panel";
-        entry.style.marginBottom = "0";
+        entry.className = "investigation-entry";
 
         const date = document.createElement("p");
-        date.className = "eyebrow";
+        date.className = "investigation-date";
         date.textContent = formatDate(record.created_at);
 
         const notes = document.createElement("p");
+        notes.className = "investigation-notes";
         notes.textContent = record.notes;
-        notes.style.whiteSpace = "pre-wrap";
 
         entry.append(date, notes);
 
         if (record.finding) {
             const finding = document.createElement("p");
+            finding.className = "investigation-fact";
             finding.textContent = `Finding: ${record.finding}`;
-            finding.style.whiteSpace = "pre-wrap";
             entry.append(finding);
         }
 
         if (record.possible_cause) {
             const cause = document.createElement("p");
+            cause.className = "investigation-fact";
             cause.textContent = `Possible cause: ${record.possible_cause}`;
-            cause.style.whiteSpace = "pre-wrap";
             entry.append(cause);
         }
         return entry;
@@ -652,6 +672,23 @@ function closeWorkspaceDialog() {
     }
 }
 
+function openIssueDialog() {
+    if (!elements.issueDialog || typeof elements.issueDialog.showModal !== "function") return;
+    elements.issueForm?.reset();
+    setMessage(elements.issueFormMessage, "");
+    elements.issueDialog.showModal();
+    window.requestAnimationFrame(() => elements.issueTitle?.focus());
+}
+
+function closeIssueDialog() {
+    if (!elements.issueDialog) return;
+    if (typeof elements.issueDialog.close === "function") {
+        elements.issueDialog.close();
+    } else {
+        elements.issueDialog.removeAttribute("open");
+    }
+}
+
 async function createIssue(event) {
     event.preventDefault();
     const workspaceId = elements.workspaceSelect ? elements.workspaceSelect.value : "";
@@ -687,8 +724,9 @@ async function createIssue(event) {
         elements.issueSearch.value = "";
         elements.issueStatusFilter.value = "";
         elements.issuePriorityFilter.value = "";
-        setMessage(elements.issueFormMessage, "Issue created successfully.");
         await loadIssues(workspaceId);
+        closeIssueDialog();
+        setMessage(elements.issueFormMessage, "");
     } catch (error) {
         setMessage(elements.issueFormMessage, error.message);
     } finally {
@@ -801,9 +839,21 @@ function initializeDashboard() {
         });
     }
     if (elements.openIssueFormButton && elements.issueForm) {
-        elements.openIssueFormButton.addEventListener("click", () => {
-            elements.issueForm.scrollIntoView({ behavior: "smooth", block: "center" });
-            elements.issueTitle.focus({ preventScroll: true });
+        elements.openIssueFormButton.addEventListener("click", openIssueDialog);
+    }
+    if (elements.issueDialogClose) {
+        elements.issueDialogClose.addEventListener("click", closeIssueDialog);
+    }
+    if (elements.issueDialogCancel) {
+        elements.issueDialogCancel.addEventListener("click", closeIssueDialog);
+    }
+    if (elements.issueDialog) {
+        elements.issueDialog.addEventListener("click", event => {
+            if (event.target === elements.issueDialog) closeIssueDialog();
+        });
+        elements.issueDialog.addEventListener("cancel", event => {
+            event.preventDefault();
+            closeIssueDialog();
         });
     }
     if (elements.issueForm) {
@@ -817,6 +867,15 @@ function initializeDashboard() {
     }
     if (elements.issuePriorityFilter) {
         elements.issuePriorityFilter.addEventListener("change", renderIssues);
+    }
+    if (elements.clearIssueFilters) {
+        elements.clearIssueFilters.addEventListener("click", () => {
+            elements.issueSearch.value = "";
+            elements.issueStatusFilter.value = "";
+            elements.issuePriorityFilter.value = "";
+            renderIssues();
+            elements.issueSearch.focus();
+        });
     }
     if (elements.investigationForm) {
         elements.investigationForm.addEventListener("submit", createInvestigation);

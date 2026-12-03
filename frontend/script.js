@@ -320,6 +320,7 @@ function renderIssues() {
         openButton.type = "button";
         openButton.className = "button button-secondary issue-card-action";
         openButton.textContent = "View details";
+        openButton.setAttribute("aria-label", `View details for ${issue.title}`);
         openButton.addEventListener("click", () => loadIssueDetails(issue.id));
 
         const content = document.createElement("div");
@@ -551,32 +552,38 @@ function renderInvestigations(records) {
         entry.className = "investigation-entry";
 
         const date = document.createElement("p");
-        date.className = "investigation-date";
+        date.className = "eyebrow investigation-entry-date investigation-date";
         date.textContent = formatDate(record.created_at);
 
         const notes = document.createElement("p");
-        notes.className = "investigation-notes";
+        notes.className = "investigation-entry-notes investigation-notes";
         notes.textContent = record.notes;
 
         entry.append(date, notes);
 
         if (record.finding) {
-            const finding = document.createElement("p");
-            finding.className = "investigation-fact";
-            finding.textContent = `Finding: ${record.finding}`;
-            entry.append(finding);
+            entry.append(createInvestigationDetail("Finding", record.finding));
         }
 
         if (record.possible_cause) {
-            const cause = document.createElement("p");
-            cause.className = "investigation-fact";
-            cause.textContent = `Possible cause: ${record.possible_cause}`;
-            entry.append(cause);
+            entry.append(createInvestigationDetail("Possible cause", record.possible_cause));
         }
         return entry;
     });
 
     elements.investigationList.replaceChildren(...entries);
+}
+
+function createInvestigationDetail(label, value) {
+    const detail = document.createElement("section");
+    detail.className = "investigation-detail";
+    const heading = document.createElement("h4");
+    heading.textContent = label;
+    const content = document.createElement("p");
+    content.className = "investigation-fact";
+    content.textContent = value;
+    detail.append(heading, content);
+    return detail;
 }
 
 async function updateIssueStatus(event) {

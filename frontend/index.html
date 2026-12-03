@@ -3,19 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#f6f4ef">
+    <meta name="theme-color" content="#F6F4EF">
     <title>IssueFlow | Issue Overview</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=phase4">
+    <link rel="stylesheet" href="style.css?v=phase4-editorial">
 </head>
 <body>
     <div class="app-shell">
         <aside class="sidebar" aria-label="Workspace navigation">
             <a class="brand" href="#overview" aria-label="IssueFlow overview">
                 <span class="brand-mark" aria-hidden="true">IF</span>
-                <span class="brand-name">IssueFlow</span>
+                <span class="brand-lockup">
+                    <span class="brand-name">IssueFlow</span>
+                    <span class="brand-caption">Clear issues. Better investigations.</span>
+                </span>
             </a>
 
             <div class="workspace-section">
@@ -51,19 +54,19 @@
         <main class="main-content" id="overview">
             <header class="main-header">
                 <div class="heading-copy">
-                    <p class="eyebrow">ISSUE MANAGEMENT</p>
-                    <h1>Overview</h1>
+                    <p class="eyebrow">01 / WORKSPACE OVERVIEW</p>
+                    <h1>Issues, <em>in focus.</em></h1>
                     <p class="page-subtitle">
                         <span id="dashboard-workspace-context">Monitor issues across your workspace</span>
                         <span aria-hidden="true"> · </span>
-                        Coordinate investigations and keep work moving.
+                        A considered view of the work ahead.
                     </p>
                 </div>
                 <div class="header-actions">
                     <time class="current-date" id="current-date"></time>
                     <button type="button" class="button button-primary" id="open-issue-form-button">
-                        <span aria-hidden="true">+</span>
-                        New Issue
+                        <span class="button-mark" aria-hidden="true">+</span>
+                        Report issue
                     </button>
                 </div>
             </header>
@@ -73,7 +76,7 @@
                     <div class="summary-icon" aria-hidden="true">▤</div>
                     <p>Total issues</p>
                     <h2 id="total-issues">0</h2>
-                    <span class="summary-hint">Across this workspace</span>
+                    <span class="summary-hint">Total reported</span>
                 </article>
                 <article class="summary-card summary-open">
                     <div class="summary-icon icon-open" aria-hidden="true">○</div>
@@ -97,16 +100,16 @@
                     <div class="summary-icon icon-resolved" aria-hidden="true">✓</div>
                     <p>Resolved</p>
                     <h2 id="resolved-issues">0</h2>
-                    <span class="summary-hint">Ready for verification</span>
+                    <span class="summary-hint">Awaiting confirmation</span>
                 </article>
             </section>
 
             <section class="panel issues-panel" aria-labelledby="issues-heading">
                 <div class="panel-heading issues-heading">
                     <div>
-                        <p class="eyebrow">WORKSPACE ACTIVITY</p>
-                        <h2 id="issues-heading">All Issues</h2>
-                        <p class="panel-description">Browse reports, track progress, and focus on what needs attention.</p>
+                        <p class="eyebrow">03 / ISSUE REGISTER</p>
+                        <h2 id="issues-heading">All issues</h2>
+                        <p class="panel-description">A clear record of what needs attention.</p>
                         <p class="issue-count" id="issue-count" aria-live="polite">0 issues</p>
                     </div>
                     <div class="issue-filters">
@@ -144,12 +147,15 @@
             <section class="panel detail-panel" id="issue-detail-panel" aria-labelledby="issue-detail-title" hidden>
                 <div class="detail-heading">
                     <div>
-                        <p class="eyebrow">ISSUE DETAILS</p>
+                        <p class="eyebrow">04 / INVESTIGATION FILE</p>
                         <h2 id="issue-detail-title"></h2>
                     </div>
                 </div>
                 <div class="detail-summary">
-                    <p id="issue-detail-description"></p>
+                    <section class="detail-description" aria-labelledby="detail-description-heading">
+                        <h3 id="detail-description-heading">Issue report</h3>
+                        <p id="issue-detail-description"></p>
+                    </section>
                     <dl class="detail-metadata">
                         <div>
                             <dt>Category</dt>
@@ -177,15 +183,15 @@
                 <section class="investigation-section" aria-labelledby="investigation-heading">
                     <div class="panel-heading">
                         <div>
-                            <p class="eyebrow">INVESTIGATION</p>
-                            <h3 id="investigation-heading">Investigation history</h3>
+                            <p class="eyebrow">FIELD NOTES</p>
+                            <h3 id="investigation-heading">Investigation timeline</h3>
                         </div>
                     </div>
                     <div class="investigation-list" id="investigation-list">
                         <p class="empty-state">No investigation records yet.</p>
                     </div>
                     <form id="investigation-form">
-                        <h3>Add investigation notes</h3>
+                        <h3>Record an update</h3>
                         <div class="form-field">
                             <label for="investigation-notes">Notes <span class="required-mark" aria-hidden="true">*</span></label>
                             <textarea id="investigation-notes" name="notes" rows="3" required></textarea>
@@ -276,6 +282,6 @@
             </div>
         </form>
     </dialog>
-    <script src="script.js?v=phase4"></script>
+    <script src="script.js?v=phase4-editorial"></script>
 </body>
 </html>

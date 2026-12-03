@@ -186,7 +186,8 @@ class IssueUpdate(BaseModel):
         "Open",
         "Investigating",
         "Action Required",
-        "Resolved"
+        "Resolved",
+        "Verified"
     ] | None = None
 
     @field_validator("title")
@@ -751,7 +752,7 @@ ISSUE_STATUS_TRANSITIONS = {
     "Open": {"Investigating"},
     "Investigating": {"Action Required", "Resolved"},
     "Action Required": {"Investigating", "Resolved"},
-    "Resolved": {"Investigating"},
+    "Resolved": {"Investigating", "Verified"},
     "Verified": set()
 }
 @app.get("/")

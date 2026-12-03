@@ -6,7 +6,7 @@ const STATUS_TRANSITIONS = {
     Open: ["Investigating"],
     Investigating: ["Action Required", "Resolved"],
     "Action Required": ["Investigating", "Resolved"],
-    Resolved: ["Investigating"],
+    Resolved: ["Investigating", "Verified"],
     Verified: []
 };
 
@@ -32,6 +32,7 @@ const elements = {
     investigatingIssues: document.getElementById("investigating-issues"),
     actionRequiredIssues: document.getElementById("action-required-issues"),
     resolvedIssues: document.getElementById("resolved-issues"),
+    verifiedIssues: document.getElementById("verified-issues"),
     issueForm: document.getElementById("issue-form"),
     issueTitle: document.getElementById("issue-title"),
     issueDescription: document.getElementById("issue-description"),
@@ -165,7 +166,8 @@ function setSummaryCounts(issueItems) {
         open: issueItems.filter(issue => issue.status === "Open").length,
         investigating: issueItems.filter(issue => issue.status === "Investigating").length,
         actionRequired: issueItems.filter(issue => issue.status === "Action Required").length,
-        resolved: issueItems.filter(issue => issue.status === "Resolved").length
+        resolved: issueItems.filter(issue => issue.status === "Resolved").length,
+        verified: issueItems.filter(issue => issue.status === "Verified").length
     };
 
     if (elements.totalIssues) elements.totalIssues.textContent = counts.total;
@@ -173,6 +175,7 @@ function setSummaryCounts(issueItems) {
     if (elements.investigatingIssues) elements.investigatingIssues.textContent = counts.investigating;
     if (elements.actionRequiredIssues) elements.actionRequiredIssues.textContent = counts.actionRequired;
     if (elements.resolvedIssues) elements.resolvedIssues.textContent = counts.resolved;
+    if (elements.verifiedIssues) elements.verifiedIssues.textContent = counts.verified;
 }
 
 function updateWorkspaceContext() {
@@ -434,7 +437,7 @@ function setupDetailPanel() {
 
     const closeButton = document.createElement("button");
     closeButton.type = "button";
-    closeButton.className = "icon-button";
+    closeButton.className = "icon-button detail-close-button";
     closeButton.textContent = "×";
     closeButton.setAttribute("aria-label", "Close issue details");
     closeButton.addEventListener("click", closeDetailPanel);

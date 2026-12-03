@@ -1,4 +1,6 @@
 
+import sqlite3
+
 import pytest
 from fastapi.testclient import TestClient
 import app.main as main
@@ -458,7 +460,7 @@ def test_blank_issue_title_rejected(client):
 @pytest.mark.parametrize("field,value", [
     ("priority", "Urgent"),
     ("status", "Banana"),
-    ("status", "Verified")
+    ("status", "Closed")
 ])
 def test_invalid_issue_update_rejected(client, field, value):
     issue_id = create_test_issue(client)
@@ -531,6 +533,76 @@ def test_resolved_issue_can_return_to_investigating(client):
 
     assert response.status_code == 200
     assert response.json()["status"] == "Investigating"
+
+
+def test_investigating_issue_can_move_to_action_required(client):
+    issue_id = create_test_issue(client)
+    client.put(f"/issues/{issue_id}", json={"status": "Investigating"})
+
+    response = client.put(
+        f"/issues/{issue_id}",
+        json={"status": "Action Required"}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "Action Required"
+
+
+def test_action_required_issue_can_return_to_investigating(client):
+    issue_id = create_test_issue(client)
+    client.put(f"/issues/{issue_id}", json={"status": "Investigating"})
+    client.put(f"/issues/{issue_id}", json={"status": "Action Required"})
+
+    response = client.put(
+        f"/issues/{issue_id}",
+        json={"status": "Investigating"}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "Investigating"
+
+
+def test_action_required_issue_can_move_to_resolved(client):
+    issue_id = create_test_issue(client)
+    client.put(f"/issues/{issue_id}", json={"status": "Investigating"})
+    client.put(f"/issues/{issue_id}", json={"status": "Action Required"})
+
+    response = client.put(
+        f"/issues/{issue_id}",
+        json={"status": "Resolved"}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "Resolved"
+
+
+def test_resolved_issue_can_move_to_verified(client):
+    issue_id = create_test_issue(client)
+    client.put(f"/issues/{issue_id}", json={"status": "Investigating"})
+    client.put(f"/issues/{issue_id}", json={"status": "Resolved"})
+
+    response = client.put(
+        f"/issues/{issue_id}",
+        json={"status": "Verified"}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "Verified"
+
+
+def test_verified_issue_is_terminal(client):
+    issue_id = create_test_issue(client)
+    client.put(f"/issues/{issue_id}", json={"status": "Investigating"})
+    client.put(f"/issues/{issue_id}", json={"status": "Resolved"})
+    client.put(f"/issues/{issue_id}", json={"status": "Verified"})
+
+    response = client.put(
+        f"/issues/{issue_id}",
+        json={"status": "Investigating"}
+    )
+
+    assert response.status_code == 400
+    assert "Cannot change status" in response.json()["detail"]
 
 
 def test_issue_cannot_skip_investigation(client):
@@ -824,6 +896,53 @@ def test_upload_investigation_evidence(client, filename, content, file_type):
     )
     assert listing.status_code == 200
     assert listing.json() == [metadata]
+
+
+def test_upload_uses_safe_generated_filename(client):
+    investigation_id = create_test_investigation(client)
+
+    response = client.post(
+        f"/investigations/{investigation_id}/evidence",
+        files={
+            "file": (
+                "../../outside.png",
+                b"\x89PNG\r\n\x1a\n" + b"test image data",
+                "image/png"
+            )
+        }
+    )
+
+    assert response.status_code == 200
+    stored_filename = response.json()["stored_filename"]
+    assert "/" not in stored_filename
+    assert "\\" not in stored_filename
+    assert (main.EVIDENCE_STORAGE_DIR / stored_filename).is_file()
+
+
+def test_upload_removes_file_when_metadata_save_fails(client):
+    investigation_id = create_test_investigation(client)
+    with sqlite3.connect(main.DATABASE) as connection:
+        connection.execute("""
+            CREATE TRIGGER reject_evidence_insert
+            BEFORE INSERT ON evidence
+            BEGIN
+                SELECT RAISE(FAIL, 'forced metadata failure');
+            END
+        """)
+
+    response = client.post(
+        f"/investigations/{investigation_id}/evidence",
+        files={
+            "file": (
+                "inspection.png",
+                b"\x89PNG\r\n\x1a\n" + b"test image data",
+                "image/png"
+            )
+        }
+    )
+
+    assert response.status_code == 500
+    assert list(main.EVIDENCE_STORAGE_DIR.iterdir()) == []
 
 
 def test_upload_investigation_evidence_rejects_empty_file(client):

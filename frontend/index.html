@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#F6F4EF">
     <title>IssueFlow | Issue Overview</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=phase4-editorial">
+    <link rel="stylesheet" href="style.css?v=20261203-final">
 </head>
 <body>
     <div class="app-shell">
@@ -102,12 +103,18 @@
                     <h2 id="resolved-issues">0</h2>
                     <span class="summary-hint">Awaiting confirmation</span>
                 </article>
+                <article class="summary-card summary-verified">
+                    <div class="summary-icon icon-verified" aria-hidden="true">✓</div>
+                    <p>Verified</p>
+                    <h2 id="verified-issues">0</h2>
+                    <span class="summary-hint">Confirmed complete</span>
+                </article>
             </section>
 
             <section class="panel issues-panel" aria-labelledby="issues-heading">
                 <div class="panel-heading issues-heading">
                     <div>
-                        <p class="eyebrow">03 / ISSUE REGISTER</p>
+                        <p class="eyebrow">02 / ISSUE REGISTER</p>
                         <h2 id="issues-heading">All issues</h2>
                         <p class="panel-description">A clear record of what needs attention.</p>
                         <p class="issue-count" id="issue-count" aria-live="polite">0 issues</p>
@@ -147,7 +154,7 @@
             <section class="panel detail-panel" id="issue-detail-panel" aria-labelledby="issue-detail-title" hidden>
                 <div class="detail-heading">
                     <div>
-                        <p class="eyebrow">04 / INVESTIGATION FILE</p>
+                        <p class="eyebrow">03 / INVESTIGATION FILE</p>
                         <h2 id="issue-detail-title"></h2>
                     </div>
                 </div>
@@ -282,6 +289,6 @@
             </div>
         </form>
     </dialog>
-    <script src="script.js?v=phase4-editorial"></script>
+    <script src="script.js?v=20261203-final"></script>
 </body>
 </html>
